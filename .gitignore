@@ -1,0 +1,26 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Node / frontend
+node_modules/
+dist/
+build/
+
+# environment variables / secrets
+.env
+.env.*
+
+# logs
+*.log
+
+# uploads / large files
+uploads/
+*.pcap
+*.pcapng
