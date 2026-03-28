@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}
+Logs
+{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">Log Entries</h1>
+
+<table class="table table-striped table-dark">
+    <thead>
+        <tr>
+            <th>Filename</th>
+            <th>Uploaded By</th>
+            <th>File Size</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.filename }}</td>
+            <td>{{ log.uploaded_by }}</td>
+            <td>{{ log.file_size }}</td>
+            <td>{{ log.status }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

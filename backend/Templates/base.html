@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Log App{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --black: #000000;
+            --cream: #FAF0E6;
+            --green: #B7DE43;
+            --grey: #E9E4E1;
+            --yellow: #FCD52B;
+        }
+
+        body {
+            background-color: var(--cream);
+        }
+
+        .bg-black { background-color: var(--black) !important; }
+        .card-custom { background-color: var(--grey); border-radius: 12px; }
+        .btn-main { background-color: var(--green); font-weight: bold; }
+        .btn-main:hover { background-color: var(--yellow); }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">Log App</a>
+
+    <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+            <a class="nav-link" href="/">Home</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/logs/">Logs</a>
+        </li>
+    </ul>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="container mt-4">
+    {% block content %}
+    {% endblock %}
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-black text-white text-center p-3 mt-5">
+    <p class="mb-0">&copy; 2026 LogApp</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
