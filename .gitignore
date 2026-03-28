@@ -7,6 +7,10 @@ __pycache__/
 *.pyc
 venv/
 .venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+.coverage.*
 
 # Node / frontend
 node_modules/
@@ -24,3 +28,7 @@ build/
 uploads/
 *.pcap
 *.pcapng
+
+# IDE files
+.vscode/
+.idea/
