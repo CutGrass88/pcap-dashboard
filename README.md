@@ -1,10 +1,10 @@
-# PCAP Analysis Web Platform
+# Log Analysis Web Platform
 
-A cloud-hosted web platform for analysing **PCAP network captures** and extracting useful investigation artefacts such as DNS queries, flows, HTTP requests, TLS information and potential suspicious indicators.
+A cloud-hosted web platform for analysing **security and system logs** and extracting useful investigation artefacts such as IP activity, authentication events, suspicious behaviour patterns and potential security incidents.
 
-The system allows users to upload PCAP files, automatically analyse the traffic, store the results in a database, and explore the findings through a web interface.
+The system allows users to upload log files, automatically analyse them, store the results in a database, and explore the findings through a web interface.
 
-The goal is to create a **mini network-forensics investigation platform**, similar to tools used in real SOC (Security Operations Centre) environments.
+The goal is to create a **mini security log investigation platform**, similar to simplified SIEM (Security Information and Event Management) tools used in real security operations centres.
 
 ---
 
@@ -12,60 +12,69 @@ The goal is to create a **mini network-forensics investigation platform**, simil
 
 This project aims to build a platform that can:
 
-- Upload and manage PCAP files through a web interface
-- Automatically analyse captured network traffic
-- Extract useful network artefacts such as DNS, flows, HTTP and TLS
-- Identify potentially suspicious behaviour using basic detection heuristics
+- Upload and manage log files through a web interface
+- Automatically analyse logs for security-relevant events
+- Extract structured information from raw logs
+- Identify suspicious behaviour using detection heuristics
 - Store analysis results in a database
-- Allow investigators to explore the results through a dashboard
+- Allow investigators to explore results through a dashboard
 
-The platform acts as a simplified **network investigation tool**.
+The platform acts as a simplified **security log investigation tool**.
 
 ---
 
 # Core Features
 
-## PCAP Upload
+## Log Upload
 
-Users can upload PCAP files through the web interface.
+Users can upload log files through the web interface.
+
+Supported logs may include:
+
+- Web server logs
+- Authentication logs
+- System logs
+- Application logs
+- Security logs
 
 The system will:
 
 - Validate the uploaded file
-- Store the PCAP securely
-- Trigger automated traffic analysis
+- Store the log file securely
+- Trigger automated analysis
 
 ---
 
-## Automated Traffic Analysis
+## Automated Log Analysis
 
-Once a PCAP is uploaded, an analysis pipeline extracts information including:
+Once a log file is uploaded, an analysis pipeline extracts information including:
 
-- Network flows
-- DNS queries and responses
-- HTTP hosts and requests
-- TLS handshake metadata
-- Timeline of traffic events
+- Source IP addresses
+- Failed login attempts
+- Authentication activity
+- Suspicious request patterns
+- Error events
+- Timeline of events
 
-All extracted information is stored in structured format for investigation.
+The extracted data is stored in structured format for investigation.
 
 ---
 
 ## Detection and Findings
 
-The system generates investigation findings using simple heuristics such as:
+The system generates investigation findings using simple security heuristics such as:
 
-- Top talkers (largest traffic sources)
-- Suspicious or uncommon ports
-- Excessive DNS failures (NXDOMAIN)
-- Unusual domain patterns
-- Suspicious user agents
+- Multiple failed login attempts
+- Unusual IP activity
+- High frequency requests from the same source
+- Suspicious error patterns
+- Access from unusual locations or times
 
 Each finding includes:
 
 - Severity level
 - Description
-- Evidence
+- Evidence from the logs
 
 ---
 
@@ -73,13 +82,13 @@ Each finding includes:
 
 Users can explore analysis results through a web interface.
 
-Key dashboard features:
+Key dashboard features include:
 
 - Case overview
 - Findings summary
-- DNS activity tables
-- Network flow tables
-- Timeline of events
+- IP activity tables
+- Authentication event tables
+- Event timeline
 - Filtering and search
 
 ---
@@ -97,30 +106,30 @@ Django Backend API
   │
   ├── PostgreSQL Database
   │
-  ├── S3 Storage (PCAP files)
+  ├── S3 Storage (Log files)
   │
   ▼
 Analysis Worker
   │
   ▼
-PCAP Parsing + Detection Engine
+Log Parsing + Detection Engine
 ```
 
 System workflow:
 
 ```
-Upload PCAP
-     ↓
+Upload Log File
+      ↓
 Store file in S3
-     ↓
+      ↓
 Create case record
-     ↓
+      ↓
 Trigger analysis job
-     ↓
-Parse PCAP and extract artefacts
-     ↓
-Store results in database
-     ↓
+      ↓
+Parse logs and extract events
+      ↓
+Store structured results in database
+      ↓
 Display findings in dashboard
 ```
 
@@ -143,12 +152,13 @@ Used for:
 
 ---
 
-## PCAP Analysis
+## Log Analysis
 
-- tshark (Wireshark CLI)
-- Python processing scripts
+- Python log parsing scripts
+- Regular expressions
+- Structured data extraction
 
-Used to extract structured data from PCAP files.
+Used to convert raw logs into structured security events.
 
 ---
 
@@ -159,17 +169,16 @@ Used to extract structured data from PCAP files.
 Stores:
 
 - cases
-- network flows
-- DNS records
-- HTTP requests
-- TLS metadata
+- log events
+- IP activity
+- authentication events
 - findings
 
 ---
 
 ## Cloud Infrastructure
 
-- AWS S3 – PCAP file storage
+- AWS S3 – log file storage
 - AWS RDS – PostgreSQL database
 - AWS EC2 or ECS – backend hosting
 - AWS SQS or Redis – background job queue
@@ -186,23 +195,23 @@ Options:
 
 The interface allows users to:
 
-- upload PCAP files
+- upload log files
 - browse investigation cases
 - view findings
-- analyse extracted network artefacts
+- analyse extracted security events
 
 ---
 
 # Repository Structure
 
 ```
-pcap-analysis-web
+log-analysis-platform
 │
 ├── backend
 │   └── Django server
 │
 ├── analysis
-│   └── PCAP parsing and detection logic
+│   └── log parsing and detection logic
 │
 ├── frontend
 │   └── user interface
@@ -210,8 +219,8 @@ pcap-analysis-web
 ├── docs
 │   └── architecture diagrams and documentation
 │
-├── sample_pcaps
-│   └── example PCAP files for testing
+├── sample_logs
+│   └── example logs for testing
 │
 └── README.md
 ```
@@ -222,17 +231,17 @@ pcap-analysis-web
 
 ## Denis
 
-Primary focus: **Cybersecurity and PCAP analysis**
+Primary focus: **Security analysis and log investigation logic**
 
 Responsibilities:
 
-- Design the PCAP analysis pipeline
-- Implement packet parsing logic
-- Extract network artefacts from PCAP files
+- Design log analysis pipeline
+- Implement log parsing logic
+- Extract structured events from logs
 - Implement detection heuristics
 - Generate investigation findings
-- Provide test PCAP datasets
-- Ensure analysis runs safely and reliably
+- Provide sample log datasets
+- Ensure analysis runs safely and efficiently
 
 Primary modules owned:
 
@@ -250,8 +259,8 @@ Responsibilities:
 
 - Implement Django backend API
 - Design database schema
-- Implement PCAP upload system
-- Store and manage PCAP files
+- Implement log upload system
+- Store and manage log files
 - Deploy and manage AWS infrastructure
 - Implement background worker system
 - Integrate analysis results with database
@@ -275,7 +284,7 @@ Goal: build a working pipeline locally.
 Tasks:
 
 - Setup Django backend
-- Create PCAP parsing prototype
+- Create log parsing prototype
 - Implement file upload endpoint
 - Store analysis output
 - Display basic results
@@ -289,7 +298,7 @@ Goal: improve performance and reliability.
 Tasks:
 
 - Implement background worker queue
-- Process PCAP asynchronously
+- Process log analysis asynchronously
 - Improve detection heuristics
 - Store structured results in database
 
@@ -304,7 +313,7 @@ Tasks:
 - Upload interface
 - Case listing page
 - Findings page
-- Traffic tables
+- Event tables
 - Filtering and search
 
 ---
@@ -325,14 +334,14 @@ Tasks:
 
 # Example Analysis Output
 
-Example structured output produced by the analysis pipeline:
+Example structured output produced by the log analysis pipeline:
 
 ```json
 {
-  "flows": [],
-  "dns": [],
-  "http": [],
-  "tls": [],
+  "events": [],
+  "ip_activity": [],
+  "authentication_events": [],
+  "errors": [],
   "findings": []
 }
 ```
@@ -345,16 +354,18 @@ This structured output is stored in the database and displayed in the investigat
 
 Possible future features:
 
-- Malware traffic detection rules
-- Network graph visualisation
-- Timeline visualisation
-- Threat intelligence enrichment
+- threat intelligence integration
+- anomaly detection
+- attack pattern detection
+- timeline visualisation
+- log correlation
 - IOC export functionality
-- Advanced filtering and search
+- advanced filtering and search
 
 ---
 
 # Authors
 
-Denis – PCAP Analysis and Detection Logic  
+Denis – Security Analysis and Detection Logic
+
 Matt – Backend Architecture and Infrastructure
