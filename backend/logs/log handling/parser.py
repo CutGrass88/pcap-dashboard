@@ -185,5 +185,4 @@ def is_valid_response_time(responseTime):
         return False
     return True
 
-if __name__ == "__main__":
-    print(parse_apache_log_line(line))
+print(parse_apache_log_line(line))
