@@ -6,37 +6,29 @@ Home
 
 {% block content %}
 
-<!-- HERO -->
-<section class="text-center p-5" style="background-color:#B7DE43;">
-    <h1 class="display-4">Upload Your Log File</h1>
-    <p class="lead">Submit your log file for processing</p>
+<section class="text-center p-5 rounded" style="background-color:#B7DE43;">
+    <h1 class="display-5 fw-bold">Log Analysis Platform</h1>
+    <p class="lead mb-0">
+        Upload web server log files, store them safely, and review uploaded logs in one place.
+    </p>
 </section>
 
-<!-- UPLOAD FORM -->
 <div class="row justify-content-center mt-4">
-    <div class="col-md-6">
-
-        <div class="card card-custom p-4 shadow">
-            <h3 class="mb-3 text-center">Upload Log File</h3>
-
-            <form method="POST" enctype="multipart/form-data">
-                {% csrf_token %}
-
-                <div class="mb-3">
-                    <input class="form-control" type="file" name="log_file" required>
-                </div>
-
-                <button type="submit" class="btn btn-main w-100">Upload</button>
-            </form>
+    <div class="col-lg-8">
+        <div class="card card-custom p-4 shadow-sm">
+            <h2 class="h4 mb-3">What this site does</h2>
+            <p class="mb-2">This app helps you:</p>
+            <ul class="mb-4">
+                <li>Upload raw log files through the browser</li>
+                <li>Store upload metadata in the database</li>
+                <li>View uploaded logs and processing status</li>
+            </ul>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-main" href="/logs/upload/">Upload a Log File</a>
+                <a class="btn btn-dark" href="/logs/">View Uploaded Logs</a>
+            </div>
         </div>
-
     </div>
 </div>
-
-{% if message %}
-<div class="alert mt-3 text-center" style="background:#FCD52B;">
-    {{ message }}
-</div>
-{% endif %}
 
 {% endblock %}
