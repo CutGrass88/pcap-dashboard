@@ -9,3 +9,4 @@ class Log(models.Model):
     upload_time = models.DateTimeField(auto_now_add=True)
     file_size = models.IntegerField()
     status = models.CharField(max_length=50)
+    file = models.FileField(upload_to="logs/", null=True)

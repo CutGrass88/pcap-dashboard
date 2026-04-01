@@ -184,5 +184,3 @@ def is_valid_response_time(responseTime):
     if int(responseTime) < 0:
         return False
     return True
-
-print(parse_apache_log_line(line))

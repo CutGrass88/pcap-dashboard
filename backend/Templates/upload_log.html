@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Log{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Upload Log File</h1>
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card card-custom p-4 shadow">
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="mb-3">
+          <label class="form-label">Uploaded By</label>
+          {{ form.uploaded_by }}
+          {% if form.uploaded_by.errors %}
+            <div class="text-danger">{{ form.uploaded_by.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Log File</label>
+          {{ form.file }}
+          {% if form.file.errors %}
+            <div class="text-danger">{{ form.file.errors }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-main w-100">Upload</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
