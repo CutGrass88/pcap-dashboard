@@ -1,12 +1,22 @@
 from django.db import models
 
-# Create your models here.
-
 class Log(models.Model):
-    id = models.BigAutoField(primary_key=True)
-    filename = models.CharField(max_length=255)
-    uploaded_by = models.CharField(max_length=100)
-    upload_time = models.DateTimeField(auto_now_add=True)
-    file_size = models.IntegerField()
-    status = models.CharField(max_length=50)
-    file = models.FileField(upload_to="logs/", null=True)
+    class Status(models.TextChoices):
+        UPLOADED = "UPLOADED", "Uploaded"
+        PROCESSING = "PROCESSING", "Processing"
+        PROCESSED = "PROCESSED", "Processed"
+        ERROR = "ERROR", "Error"
+
+    file = models.FileField(upload_to="logs/", null=False, blank=False)
+    filename = models.CharField(max_length=255, blank=True)
+    uploaded_by = models.CharField(max_length=255, blank=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    file_size = models.PositiveIntegerField(null=False, default=0)
+    status = models.CharField(
+        max_length=50,
+        choices=Status.choices,
+        default=Status.UPLOADED
+    )
+    
+    def __str__(self):
+        return self.filename or self.file.name

@@ -184,3 +184,16 @@ def is_valid_response_time(responseTime):
     if int(responseTime) < 0:
         return False
     return True
+
+def parse_apache_file(fileObj):
+    parsedLog = []
+
+    for line in fileObj:
+        if isinstance(line, bytes):
+            line = line.decode("utf-8", errors="replace")
+        line = line.strip()
+        if line is None:
+            continue
+        parsedLog.append(parse_apache_log_line(line))
+    
+    return parsedLog
