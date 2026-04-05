@@ -14,12 +14,11 @@ def upload_log(request):
             log = form.save(commit=False)
             log.filename = log.file.name
             log.file_size = log.file.size
-            log.status = "uploaded"
+            log.status = log.Status.UPLOADED
             log.save()
 
-            results = process_log(log)
-            log.status = log.Status.PROCESSED
-            log.save()
+            parsedLog = process_log(log)
+
 
             return redirect("/logs/")
     else:
