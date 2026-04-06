@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Log Analysis{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Log Analysis Result</h1>
+
+<div class="card card-custom p-4 shadow-sm mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div><strong>Filename:</strong> {{ log.filename }}</div>
+        </div>
+        <div class="col-md-4">
+            <div><strong>Uploaded By:</strong> {{ log.uploaded_by }}</div>
+        </div>
+        <div class="col-md-4">
+            <div><strong>Status:</strong> {{ log.status }}</div>
+        </div>
+        <div class="col-md-4">
+            <div><strong>Parsed Lines:</strong> {{ parsedCount }}</div>
+        </div>
+        <div class="col-md-4">
+            <div><strong>Suspicious Alerts:</strong> {{ suspiciousData.n_alerts }}</div>
+        </div>
+        <div class="col-md-4">
+            <div><strong>Flagged IPs:</strong> {{ suspiciousData.n_ips_flagged }}</div>
+        </div>
+    </div>
+</div>
+
+{% if errorMessage %}
+<div class="alert alert-danger">
+    <strong>Processing failed:</strong> {{ errorMessage }}
+</div>
+{% else %}
+
+<h3 class="mb-3">Validation Counts</h3>
+<div class="card card-custom p-3 shadow-sm mb-4">
+    <table class="table table-sm mb-0">
+        <tbody>
+            <tr><th>Valid IPs</th><td>{{ frequencyData.n_valid_ips }}</td></tr>
+            <tr><th>Valid Lognames</th><td>{{ frequencyData.n_valid_lognames }}</td></tr>
+            <tr><th>Valid Users</th><td>{{ frequencyData.n_valid_users }}</td></tr>
+            <tr><th>Valid Timestamps</th><td>{{ frequencyData.n_valid_timestamps }}</td></tr>
+            <tr><th>Valid Timezones</th><td>{{ frequencyData.n_valid_timezones }}</td></tr>
+            <tr><th>Valid Methods</th><td>{{ frequencyData.n_valid_methods }}</td></tr>
+            <tr><th>Valid Paths</th><td>{{ frequencyData.n_valid_paths }}</td></tr>
+            <tr><th>Valid Protocols</th><td>{{ frequencyData.n_valid_protocols }}</td></tr>
+            <tr><th>Valid Status Codes</th><td>{{ frequencyData.n_valid_status_codes }}</td></tr>
+            <tr><th>Valid Response Sizes</th><td>{{ frequencyData.n_valid_response_sizes }}</td></tr>
+            <tr><th>Valid Referers</th><td>{{ frequencyData.n_valid_referers }}</td></tr>
+            <tr><th>Valid User Agents</th><td>{{ frequencyData.n_valid_user_agents }}</td></tr>
+            <tr><th>Valid Response Times</th><td>{{ frequencyData.n_valid_response_times }}</td></tr>
+            <tr><th>Valid Lines</th><td>{{ frequencyData.n_valid_lines }}</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<h3 class="mb-3">Top Frequency Maps</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card card-custom p-3 h-100">
+            <h6 class="mb-2">Top IPs</h6>
+            {% if topIpRows %}
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>IP</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in topIpRows %}
+                        <tr>
+                            <td>{{ row.value }}</td>
+                            <td>{{ row.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-muted">No IP data.</div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-custom p-3 h-100">
+            <h6 class="mb-2">Top Status Codes</h6>
+            {% if topStatusRows %}
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in topStatusRows %}
+                        <tr>
+                            <td>{{ row.value }}</td>
+                            <td>{{ row.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-muted">No status code data.</div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-custom p-3 h-100">
+            <h6 class="mb-2">Top Methods</h6>
+            {% if topMethodRows %}
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in topMethodRows %}
+                        <tr>
+                            <td>{{ row.value }}</td>
+                            <td>{{ row.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-muted">No method data.</div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-custom p-3 h-100">
+            <h6 class="mb-2">Top Paths</h6>
+            {% if topPathRows %}
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Path</th>
+                            <th>Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in topPathRows %}
+                        <tr>
+                            <td>{{ row.value }}</td>
+                            <td>{{ row.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-muted">No path data.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Suspicious Activity</h3>
+<div class="card card-custom p-3 shadow-sm mb-4">
+    <div class="mb-3">
+        <strong>Alerts By Type:</strong>
+        {% if alertTypeRows %}
+        <div class="table-responsive mt-2">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in alertTypeRows %}
+                    <tr>
+                        <td>{{ row.value }}</td>
+                        <td>{{ row.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-muted mt-2">No alert types recorded.</div>
+        {% endif %}
+    </div>
+
+    {% if suspiciousData.alerts %}
+    <div class="table-responsive">
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Severity</th>
+                    <th>IP</th>
+                    <th>Count</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in suspiciousData.alerts %}
+                <tr>
+                    <td>{{ alert.type }}</td>
+                    <td>{{ alert.severity }}</td>
+                    <td>{{ alert.ip }}</td>
+                    <td>{{ alert.count }}</td>
+                    <td>{{ alert.details }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-success mb-0">No suspicious activity detected for current rules.</div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="d-flex gap-2">
+    <a class="btn btn-dark" href="/logs/">Back to Logs</a>
+    <a class="btn btn-main" href="/logs/upload/">Upload Another Log</a>
+</div>
+{% endblock %}

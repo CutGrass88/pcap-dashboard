@@ -6,7 +6,15 @@ Logs
 
 {% block content %}
 
-<h1 class="mb-4">Log Entries</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Log Entries</h1>
+    {% if logs %}
+    <form method="POST" action="/logs/delete-all/">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Delete All Logs</button>
+    </form>
+    {% endif %}
+</div>
 
 <table class="table table-striped table-dark">
     <thead>
@@ -15,18 +23,44 @@ Logs
             <th>Uploaded By</th>
             <th>File Size</th>
             <th>Status</th>
+            <th>Actions</th>
         </tr>
     </thead>
 
     <tbody>
+        {% if logs %}
         {% for log in logs %}
         <tr>
             <td>{{ log.filename }}</td>
             <td>{{ log.uploaded_by }}</td>
             <td>{{ log.file_size }}</td>
-            <td>{{ log.status }}</td>
+            <td>
+                {% if log.status == "PROCESSED" %}
+                    <span class="badge bg-success">{{ log.status }}</span>
+                {% elif log.status == "PROCESSING" %}
+                    <span class="badge bg-warning text-dark">{{ log.status }}</span>
+                {% elif log.status == "ERROR" %}
+                    <span class="badge bg-danger">{{ log.status }}</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ log.status }}</span>
+                {% endif %}
+            </td>
+            <td>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-main" href="/logs/{{ log.id }}/analysis/">View</a>
+                    <form method="POST" action="/logs/{{ log.id }}/delete/">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-light">Delete</button>
+                    </form>
+                </div>
+            </td>
         </tr>
         {% endfor %}
+        {% else %}
+        <tr>
+            <td colspan="5">No logs uploaded yet.</td>
+        </tr>
+        {% endif %}
     </tbody>
 </table>
 
