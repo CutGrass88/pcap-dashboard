@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Log
+from .models import Log,LogAnalysis,StatusCodes,IPs,Methods,Paths,Alerts
 from .forms import LogUploadForm
 from .log_handling.parser import parse_apache_file
 from .log_handling.analyser import count_field_frequencies, find_suspicious_activity
@@ -49,8 +49,79 @@ def show_log_analysis(request, log_id):
         topPathRows = _build_top_rows(frequencyData.get("path_freq", {}), 15)
         alertTypeRows = _build_top_rows(suspiciousData.get("alerts_by_type", {}), 10)
 
+
         log.status = Log.Status.PROCESSED
         log.save(update_fields=["status"])
+
+        print(frequencyData["n_valid_ips"])
+        if not LogAnalysis.objects.filter(log_id=log.pk).exists():
+
+            analysis = LogAnalysis(
+                log = log,
+                ValidIPs = frequencyData["n_valid_ips"],
+                ValidLognames = frequencyData["n_valid_lognames"],
+                ValidUsers = frequencyData["n_valid_users"],
+                ValidTimestamps = frequencyData["n_valid_timestamps"],
+                ValidTimezones = frequencyData["n_valid_timezones"],
+                ValidMethods = frequencyData["n_valid_methods"],
+                ValidPaths = frequencyData["n_valid_paths"],
+                ValidProtocols = frequencyData["n_valid_protocols"],
+                ValidStatusCodes = frequencyData["n_valid_status_codes"],
+                ValidResponseSizes = frequencyData["n_valid_response_sizes"],
+                ValidReferers = frequencyData["n_valid_referers"],
+                ValidUserAgents = frequencyData["n_valid_user_agents"],
+                ValidResponseTimes = frequencyData["n_valid_response_times"],
+                ValidLines = frequencyData["n_valid_lines"],
+                ParsedLines = len(parsedLog),
+                SuspiciousAlerts = suspiciousData["n_alerts"],
+                FlaggedIps = suspiciousData["n_ips_flagged"]
+            )
+            for row in topIpRows:
+                IProw = IPs(
+                    log = log,
+                    value = row["value"],
+                    count = row["count"]
+                )
+                IProw.save()
+            for row in topStatusRows:
+                Statusrow = StatusCodes(
+                    log = log,
+                    value = row["value"],
+                    count = row["count"]
+                )
+                Statusrow.save()
+
+            for row in topMethodRows:
+                Methodrow = Methods(
+                    log = log,
+                    value = row["value"],
+                    count = row["count"]
+                )
+                Methodrow.save()
+                        
+            for row in topPathRows:
+                Pathrow = Paths(
+                    log = log,
+                    value = row["value"],
+                    count = row["count"]
+                )
+                Pathrow.save()
+
+            for alert in suspiciousData["alerts"] :
+                AlertRow = Alerts(
+                    log = log,
+                    type = alert["type"],
+                    severity = alert["severity"],
+                    ip = alert["ip"],
+                    count = alert["count"],
+                    details = alert["details"]
+                )
+                AlertRow.save()
+
+            analysis.save()
+
+
+
 
         return render(
             request,
