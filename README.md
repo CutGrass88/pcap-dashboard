@@ -1,371 +1,157 @@
-# Log Analysis Web Platform
+# Log Analysis
 
-A cloud-hosted web platform for analysing **security and system logs** and extracting useful investigation artefacts such as IP activity, authentication events, suspicious behaviour patterns and potential security incidents.
+This project is a Django web application for uploading web server log files, parsing them, and presenting a simple analysis dashboard in the browser.
 
-The system allows users to upload log files, automatically analyse them, store the results in a database, and explore the findings through a web interface.
+The current implementation focuses on Apache-style access logs. Users can upload a log file, review upload metadata, open an analysis page for that file, and inspect field validation counts, top request frequencies, and suspicious activity alerts generated from rule-based checks.
 
-The goal is to create a **mini security log investigation platform**, similar to simplified SIEM (Security Information and Event Management) tools used in real security operations centres.
+## What The Application Currently Does
 
----
+- Upload log files through a Django form
+- Store file metadata such as filename, uploader name, file size, upload time, and processing status
+- Save uploaded files either to local media storage or to AWS S3 when S3 is enabled
+- Parse Apache access log lines into structured fields
+- Count valid values and frequency distributions for key fields
+- Detect suspicious patterns such as request bursts, repeated auth failures, path scanning, sensitive path probes, suspicious HTTP methods, payload probes, and slow request abuse
+- Show results in server-rendered HTML pages
+- Delete individual logs or clear all uploaded logs
 
-# Project Goals
+## What It Does Not Currently Do
 
-This project aims to build a platform that can:
+The repository does not currently implement several things the previous README implied:
 
-- Upload and manage log files through a web interface
-- Automatically analyse logs for security-relevant events
-- Extract structured information from raw logs
-- Identify suspicious behaviour using detection heuristics
-- Store analysis results in a database
-- Allow investigators to explore results through a dashboard
+- No REST API
+- No React frontend
+- No background worker or async job queue
+- No PostgreSQL configuration in the current code path
+- No case-management workflow or multi-user auth system
 
-The platform acts as a simplified **security log investigation tool**.
+## How It Works
 
----
+1. A user uploads a log file from the browser.
+2. The app stores the file and creates a `Log` record in the database.
+3. Opening the analysis page parses the file synchronously.
+4. The parser validates each line and extracts fields such as IP, timestamp, method, path, protocol, status code, referer, user agent, and response time.
+5. The analyzer computes field counts and frequency tables.
+6. Rule-based checks generate suspicious activity alerts.
+7. Summary rows and alerts are stored in the database and rendered in the UI.
 
-# Core Features
+## Suspicious Activity Rules
 
-## Log Upload
+The current analyzer flags these patterns:
 
-Users can upload log files through the web interface.
+- High request volume from one IP within a single minute
+- Repeated authentication failures from one IP
+- Broad path scanning with many `404` responses
+- Probing for sensitive paths such as `/admin`, `/.env`, `/phpmyadmin`, or `/backup`
+- Suspicious HTTP methods such as `TRACE` and `CONNECT`
+- Obvious attack strings in the request path
+- Many very slow requests from the same IP
 
-Supported logs may include:
-
-- Web server logs
-- Authentication logs
-- System logs
-- Application logs
-- Security logs
-
-The system will:
-
-- Validate the uploaded file
-- Store the log file securely
-- Trigger automated analysis
-
----
-
-## Automated Log Analysis
-
-Once a log file is uploaded, an analysis pipeline extracts information including:
-
-- Source IP addresses
-- Failed login attempts
-- Authentication activity
-- Suspicious request patterns
-- Error events
-- Timeline of events
-
-The extracted data is stored in structured format for investigation.
-
----
-
-## Detection and Findings
-
-The system generates investigation findings using simple security heuristics such as:
-
-- Multiple failed login attempts
-- Unusual IP activity
-- High frequency requests from the same source
-- Suspicious error patterns
-- Access from unusual locations or times
-
-Each finding includes:
-
-- Severity level
-- Description
-- Evidence from the logs
-
----
-
-## Investigation Dashboard
-
-Users can explore analysis results through a web interface.
-
-Key dashboard features include:
-
-- Case overview
-- Findings summary
-- IP activity tables
-- Authentication event tables
-- Event timeline
-- Filtering and search
-
----
-
-# System Architecture
-
-```
-User
-  │
-  ▼
-Web Interface
-  │
-  ▼
-Django Backend API
-  │
-  ├── PostgreSQL Database
-  │
-  ├── S3 Storage (Log files)
-  │
-  ▼
-Analysis Worker
-  │
-  ▼
-Log Parsing + Detection Engine
-```
-
-System workflow:
-
-```
-Upload Log File
-      ↓
-Store file in S3
-      ↓
-Create case record
-      ↓
-Trigger analysis job
-      ↓
-Parse logs and extract events
-      ↓
-Store structured results in database
-      ↓
-Display findings in dashboard
-```
-
----
-
-# Technology Stack
-
-## Backend
+## Tech Stack
 
 - Python
 - Django
-- Django REST Framework
+- pandas
+- django-environ
+- django-storages
+- boto3
+- SQLite for local development
+- AWS S3 for optional uploaded file storage
 
-Used for:
+## Project Structure
 
-- API endpoints
-- authentication
-- database integration
-- case management
-
----
-
-## Log Analysis
-
-- Python log parsing scripts
-- Regular expressions
-- Structured data extraction
-
-Used to convert raw logs into structured security events.
-
----
-
-## Database
-
-- PostgreSQL
-
-Stores:
-
-- cases
-- log events
-- IP activity
-- authentication events
-- findings
-
----
-
-## Cloud Infrastructure
-
-- AWS S3 – log file storage
-- AWS RDS – PostgreSQL database
-- AWS EC2 or ECS – backend hosting
-- AWS SQS or Redis – background job queue
-- CloudWatch – logging and monitoring
-
----
-
-## Frontend
-
-Options:
-
-- Django templates
-- React frontend using the API
-
-The interface allows users to:
-
-- upload log files
-- browse investigation cases
-- view findings
-- analyse extracted security events
-
----
-
-# Repository Structure
-
-```
-log-analysis-platform
-│
-├── backend
-│   └── Django server
-│
-├── analysis
-│   └── log parsing and detection logic
-│
-├── frontend
-│   └── user interface
-│
-├── docs
-│   └── architecture diagrams and documentation
-│
-├── sample_logs
-│   └── example logs for testing
-│
-└── README.md
+```text
+log-analysis/
+|-- backend/
+|   |-- manage.py
+|   |-- server/              Django settings and URL configuration
+|   |-- logs/                Upload, parsing, analysis, models, and views
+|   |-- pages/               Basic site pages
+|   `-- Templates/           Server-rendered HTML templates
+|-- database/                Placeholder folder
+|-- frontend/                Placeholder folder
+|-- requirements.txt
+`-- README.md
 ```
 
----
+## Key Django Routes
 
-# Roles and Responsibilities
+- `/` - home page
+- `/logs/` - uploaded log list
+- `/logs/upload/` - upload form
+- `/logs/<log_id>/analysis/` - analysis page for one uploaded log
+- `/logs/<log_id>/delete/` - delete one uploaded log
+- `/logs/delete-all/` - delete all uploaded logs
 
-## Denis
+## Data Stored By The App
 
-Primary focus: **Security analysis and log investigation logic**
+The application stores:
 
-Responsibilities:
+- Uploaded log metadata in the `Log` model
+- Saved analysis summary counts in the `LogAnalysis` model
+- Top IP, status code, method, and path rows in separate models
+- Suspicious activity alerts in the `Alerts` model
 
-- Design log analysis pipeline
-- Implement log parsing logic
-- Extract structured events from logs
-- Implement detection heuristics
-- Generate investigation findings
-- Provide sample log datasets
-- Ensure analysis runs safely and efficiently
+## Log Format Assumption
 
-Primary modules owned:
+The parser is written for Apache-style access logs that include these fields:
 
-```
-analysis/
-```
+- IP
+- logname
+- user
+- timestamp
+- request
+- status code
+- response size
+- referer
+- user agent
+- response time
 
----
+If a line does not match the expected format, it is still processed, but invalid fields are recorded as empty or null values and the line is marked invalid.
 
-## Matt
+## Local Setup
 
-Primary focus: **Backend architecture, database and infrastructure**
+1. Create and activate a virtual environment.
+2. Install dependencies:
 
-Responsibilities:
-
-- Implement Django backend API
-- Design database schema
-- Implement log upload system
-- Store and manage log files
-- Deploy and manage AWS infrastructure
-- Implement background worker system
-- Integrate analysis results with database
-
-Primary modules owned:
-
-```
-backend/
-database schema
-infrastructure
+```bash
+pip install -r requirements.txt
 ```
 
----
+3. Move into the Django project directory:
 
-# Development Plan
-
-## Phase 1 – Local Prototype
-
-Goal: build a working pipeline locally.
-
-Tasks:
-
-- Setup Django backend
-- Create log parsing prototype
-- Implement file upload endpoint
-- Store analysis output
-- Display basic results
-
----
-
-## Phase 2 – Asynchronous Processing
-
-Goal: improve performance and reliability.
-
-Tasks:
-
-- Implement background worker queue
-- Process log analysis asynchronously
-- Improve detection heuristics
-- Store structured results in database
-
----
-
-## Phase 3 – Web Interface
-
-Goal: create an investigation dashboard.
-
-Tasks:
-
-- Upload interface
-- Case listing page
-- Findings page
-- Event tables
-- Filtering and search
-
----
-
-## Phase 4 – Cloud Deployment
-
-Goal: deploy the system on AWS.
-
-Tasks:
-
-- Configure S3 storage
-- Deploy backend server
-- Configure database
-- Run analysis workers
-- Enable logging and monitoring
-
----
-
-# Example Analysis Output
-
-Example structured output produced by the log analysis pipeline:
-
-```json
-{
-  "events": [],
-  "ip_activity": [],
-  "authentication_events": [],
-  "errors": [],
-  "findings": []
-}
+```bash
+cd backend
 ```
 
-This structured output is stored in the database and displayed in the investigation dashboard.
+4. Apply migrations:
 
----
+```bash
+python manage.py migrate
+```
 
-# Future Improvements
+5. Start the development server:
 
-Possible future features:
+```bash
+python manage.py runserver
+```
 
-- threat intelligence integration
-- anomaly detection
-- attack pattern detection
-- timeline visualisation
-- log correlation
-- IOC export functionality
-- advanced filtering and search
+6. Open `http://127.0.0.1:8000/`
 
----
+## Environment Configuration
 
-# Authors
+The settings use `django-environ` and read environment variables from `backend/.env`.
 
-Denis – Security Analysis and Detection Logic
+Local development can run without S3 by setting:
 
-Matt – Backend Architecture and Infrastructure
+```env
+USE_S3=False
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+```
+
+When `USE_S3=True`, uploaded files are stored in S3 and the AWS variables from `backend/env.example` are required.
+
+## Current State Of The Project
+
+This is a working server-rendered prototype for log upload and rule-based analysis. The backend is the only implemented part of the repository at the moment. The `frontend/` and `database/` directories are present, but the current app behavior is defined by the Django code under `backend/`.
