@@ -1,5 +1,6 @@
 
 
+from typing import cast
 from pathlib import Path
 import environ
 
@@ -20,8 +21,11 @@ SECRET_KEY = env.str(
     default="django-insecure-xmb+0r&rf(oeu-6ls_pt3)v@pt81@u6+6xmri-%to44z=1z$m4",
 )
 
-DEBUG = env("DEBUG")
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default = [])
+DEBUG = env.bool("DEBUG", default=True)
+ALLOWED_HOSTS = cast(
+    list[str],
+    [host.strip() for host in env.str("ALLOWED_HOSTS", default="").split(",") if host.strip()],
+)
 
 
 # Application definition
@@ -108,15 +112,15 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-USE_S3 = env("USE_S3")
+USE_S3 = env.bool("USE_S3", default=False)
 
 if USE_S3:
-    AWS_ACCESS_KEY_ID = env("AWS_ACCESS_KEY_ID")
-    AWS_SECRET_ACCESS_KEY = env("AWS_SECRET_ACCESS_KEY")
-    AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME")
-    AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME", default="eu-north-1")
+    AWS_ACCESS_KEY_ID = env.str("AWS_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = env.str("AWS_SECRET_ACCESS_KEY")
+    AWS_STORAGE_BUCKET_NAME = env.str("AWS_STORAGE_BUCKET_NAME")
+    AWS_S3_REGION_NAME = env.str("AWS_S3_REGION_NAME", default="eu-north-1")
 
-    AWS_S3_SIGNATURE_VERSION = env("AWS_S3_SIGNATURE_VERSION", default="s3v4")
+    AWS_S3_SIGNATURE_VERSION = env.str("AWS_S3_SIGNATURE_VERSION", default="s3v4")
     AWS_S3_FILE_OVERWRITE = env.bool("AWS_S3_FILE_OVERWRITE", default=False)
     AWS_QUERYSTRING_AUTH = env.bool("AWS_QUERYSTRING_AUTH", default=True)
 
