@@ -15,16 +15,6 @@ The current implementation focuses on Apache-style access logs. Users can upload
 - Show results in server-rendered HTML pages
 - Delete individual logs or clear all uploaded logs
 
-## What It Does Not Currently Do
-
-The repository does not currently implement several things the previous README implied:
-
-- No REST API
-- No React frontend
-- No background worker or async job queue
-- No PostgreSQL configuration in the current code path
-- No case-management workflow or multi-user auth system
-
 ## How It Works
 
 1. A user uploads a log file from the browser.
