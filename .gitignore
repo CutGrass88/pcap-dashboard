@@ -12,6 +12,11 @@ venv/
 .coverage
 .coverage.*
 
+# Django local files
+backend/db.sqlite3
+backend/media/
+media/
+
 # Node / frontend
 node_modules/
 dist/
@@ -20,6 +25,14 @@ build/
 # environment variables / secrets
 .env
 .env.*
+backend/.env
+backend/.env.*
+
+# AWS credentials / exports
+*.pem
+*.key
+credentials.csv
+*accessKeys*.csv
 
 # logs
 *.log
