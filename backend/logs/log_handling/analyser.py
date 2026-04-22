@@ -2,31 +2,31 @@
 
 
 def main(apache):
-    # Entry point: run the analyzer and keep the return value in case caller needs it.
+    # just runs the analyser in one place in case something else wants the result later.
     results = count_field_frequencies(apache)
 
 
 def _field_stats(df, valid_col, value_col, require_non_empty):
-    # One tiny helper so we do not copy/paste the same filter/count/freq code 13 times.
+    # small helper so we dont repeat the same filtering stuff for every field.
     if require_non_empty:
-        # For string-ish fields, ignore blanks and nulls.
+        # for text-like fields, skip blanks and nulls.
         valid_values = df.loc[
             (df[valid_col]) & (df[value_col].notna()) & (df[value_col] != ""),
             value_col
             ].tolist()
     else:
-        # For numeric-ish fields, valid flag is enough.
+        # for number-ish fields, the valid flag is enough on its own.
         valid_values = df.loc[df[valid_col], value_col].tolist()
 
-    # Sum booleans -> how many valid rows for this field.
+    # adding booleans like this is a handy way to count valid rows.
     n_valid = int(df[valid_col].sum())
-    # Frequency map like {"GET": 10, "POST": 3}.
+    # this gives back the usual frequency map, like {"GET": 10, "POST": 3}.
     value_freq = pd.Series(valid_values).value_counts(dropna=False).to_dict()
     return n_valid, valid_values, value_freq
 
 
 def _line_stats(df):
-    # Same idea as _field_stats, but line validity has no separate value column.
+    # same basic idea as _field_stats, just without a seperate value column.
     n_valid_lines = int(df["line_is_valid"].sum())
     valid_lines = df.loc[df["line_is_valid"]].index.tolist()
     line_is_valid_freq = df["line_is_valid"].value_counts(dropna=False).to_dict()
@@ -34,10 +34,9 @@ def _line_stats(df):
 
 
 def count_field_frequencies(apache):
-    # Turn list[dict] into a table so pandas can do the heavy lifting.
+    # turn the parsed rows into a dataframe
     df = pd.DataFrame(apache)
 
-    # Per-field validity count + valid values list + frequency dictionary.
     n_valid_ips, valid_ips, ip_freq = _field_stats(df, "ip_is_valid", "ip", True)
     n_valid_lognames, valid_lognames, logname_freq = _field_stats(
         df, "logname_is_valid", "logname", True
@@ -73,7 +72,7 @@ def count_field_frequencies(apache):
     )
     n_valid_lines, valid_lines, line_is_valid_freq = _line_stats(df)
 
-    # Keep return shape explicit so callers can rely on stable keys.
+    # keeping the return shape spelled out makes the output easier to trust later.
     return {
         "n_valid_ips": n_valid_ips,
         "valid_ips": valid_ips,
@@ -121,10 +120,10 @@ def count_field_frequencies(apache):
 
 
 def find_suspicious_activity(apache):
-    # Same first step: put logs in a DataFrame.
+    # same first step here, throw the logs into a dataframe.
     df = pd.DataFrame(apache)
 
-    # Work only with valid parsed lines and real IP rows.
+    # only keep rows that parsed properly and actually have an ip.
     valid_df = df.loc[df["line_is_valid"]].copy()
     valid_df = valid_df.loc[valid_df["ip"].notna() & (valid_df["ip"] != "")].copy()
 
@@ -136,7 +135,7 @@ def find_suspicious_activity(apache):
             "alerts": [],
         }
 
-    # Make sure numeric/date checks are safe.
+    # convert these first so the checks below dont get weird.
     valid_df["status_code_num"] = pd.to_numeric(valid_df["status_code"], errors="coerce")
     valid_df["response_time_num"] = pd.to_numeric(valid_df["response_time"], errors="coerce")
     valid_df["timestamp_dt"] = pd.to_datetime(
@@ -148,7 +147,7 @@ def find_suspicious_activity(apache):
 
     alerts = []
 
-    # Rule 1: request bursts per IP per minute (usually bots or scripts going wild).
+    # rule 1: lots of requests from one ip in a single minute usually looks a bit off.
     burst_df = valid_df.loc[valid_df["timestamp_dt"].notna(), ["ip", "timestamp_dt"]].copy()
     if not burst_df.empty:
         burst_df["minute"] = burst_df["timestamp_dt"].dt.floor("min")
@@ -164,7 +163,7 @@ def find_suspicious_activity(apache):
                 "details": f"{request_count} requests in one minute at {row['minute']}",
             })
 
-    # Rule 2: repeated login/auth failures from one IP.
+    # rule 2: repeated login or auth failures from the same ip.
     login_mask = valid_df["path"].astype(str).str.contains(
         r"(?:login|signin|auth)",
         case=False,
@@ -183,7 +182,7 @@ def find_suspicious_activity(apache):
             "details": f"{int(count)} failed login/auth requests",
         })
 
-    # Rule 3: broad path scanning plus lots of 404s.
+    # rule 3: wide path scanning mixed with a bunch of 404s.
     unique_path_counts = valid_df.groupby("ip")["path"].nunique(dropna=True)
     not_found_counts = valid_df.loc[valid_df["status_code_num"] == 404].groupby("ip").size()
     scan_df = pd.concat([unique_path_counts, not_found_counts], axis=1).fillna(0)
@@ -202,7 +201,7 @@ def find_suspicious_activity(apache):
             "details": f"{unique_paths} unique paths with {not_found_count} 404 responses",
         })
 
-    # Rule 4: probing for sensitive admin/config paths.
+    # rule 4: poking around sensitive admin or config paths.
     sensitive_mask = (
         path_lower.str.contains("/admin", regex=False)
         | path_lower.str.contains("/wp-admin", regex=False)
@@ -223,7 +222,7 @@ def find_suspicious_activity(apache):
             "details": f"{int(count)} sensitive path probes",
         })
 
-    # Rule 5: uncommon methods that are often suspicious in normal web traffic.
+    # rule 5: odd methods like trace or connect can be a little suspicios in normal traffic.
     weird_method_mask = valid_df["method"].isin(["TRACE", "CONNECT"])
     weird_method_counts = valid_df.loc[weird_method_mask].groupby("ip").size()
     for ip, count in weird_method_counts.items():
@@ -235,7 +234,7 @@ def find_suspicious_activity(apache):
             "details": f"{int(count)} TRACE/CONNECT requests",
         })
 
-    # Rule 6: obvious attack strings in path (traversal, SQLi-ish, XSS-ish).
+    # rule 6: obvious attack-y strings in the path, like traversal or basic sqli stuff.
     attack_pattern = r"(?:\.\./|%2e%2e|union select|<script>|or 1=1|%27)"
     attack_mask = path_lower.str.contains(attack_pattern, case=False, regex=True, na=False)
     attack_counts = valid_df.loc[attack_mask].groupby("ip").size()
@@ -248,7 +247,7 @@ def find_suspicious_activity(apache):
             "details": f"{int(count)} requests with suspicious payload patterns",
         })
 
-    # Rule 7: many very slow requests from one IP.
+    # rule 7: too many very slow requests from one ip can be worth flagging.
     slow_counts = valid_df.loc[valid_df["response_time_num"] >= 5000].groupby("ip").size()
     slow_hits = slow_counts.loc[slow_counts >= 5]
     for ip, count in slow_hits.items():

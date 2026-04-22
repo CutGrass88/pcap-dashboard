@@ -4,10 +4,10 @@ from datetime import datetime
 line = '86.183.222.143 - - [27/Dec/2037:12:00:00 +0530] "POST /usr/register HTTP/1.0" 500 5013 "http://www.parker-miller.org/tag/list/list/privacy/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/87.0.4280.141 Safari/537.36" 3381'
 
 def parse_apache_log_line(apacheLine):
-    logData = {}
+    logData = {} # Will hold the final parsed output
     linePattern = (
         r'^(?P<ip>\S+) (?P<logname>\S+) (?P<user>\S+) '
-        r'\[(?P<date_time>[^\]]+)\] "(?P<request>[^"]*)" '
+        r'\[(?P<date_time>[^\]]+)\] "(?P<request>[^"]*)" ' # What the apache log should look like
         r'(?P<status_code>\S+) (?P<response_size>\S+) '
         r'"(?P<referer>[^"]*)" "(?P<user_agent>[^"]*)" '
         r'(?P<response_time>\S+)$'
