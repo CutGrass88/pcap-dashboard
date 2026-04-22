@@ -58,8 +58,6 @@ log-analysis/
 |   |-- logs/                Upload, parsing, analysis, models, and views
 |   |-- pages/               Basic site pages
 |   `-- Templates/           Server-rendered HTML templates
-|-- database/                Placeholder folder
-|-- frontend/                Placeholder folder
 |-- requirements.txt
 `-- README.md
 ```
@@ -141,7 +139,3 @@ ALLOWED_HOSTS=127.0.0.1,localhost
 ```
 
 When `USE_S3=True`, uploaded files are stored in S3 and the AWS variables from `backend/env.example` are required.
-
-## Current State Of The Project
-
-This is a working server-rendered prototype for log upload and rule-based analysis. The backend is the only implemented part of the repository at the moment. The `frontend/` and `database/` directories are present, but the current app behavior is defined by the Django code under `backend/`.
