@@ -6,6 +6,8 @@ from django.conf.urls.static import static
 from pages.views import home_page
 from logs.views import show_logs, upload_log, show_log_analysis, delete_log, delete_all_logs
 
+
+#URL paths and the corresponding function calls made when the path is requested
 urlpatterns = [
     path('', home_page),
     path('admin/', admin.site.urls),

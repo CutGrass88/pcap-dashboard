@@ -4,10 +4,12 @@ from .forms import LogUploadForm
 from .log_handling.parser import parse_apache_file
 from .log_handling.analyser import count_field_frequencies, find_suspicious_activity
 
+#Function which displays all of the logs on the website
 def show_logs(request,*args,**kwargs):
     logs = Log.objects.all()
     return render(request,"logs.html",{"logs":logs})
 
+#Function which takes in the analysis data and takes the most frequent data values and places them into a list
 def _build_top_rows(freq_data, limit):
     topRows = []
     sortedItems = sorted(freq_data.items(), key=lambda item: item[1], reverse=True)
@@ -21,25 +23,30 @@ def _build_top_rows(freq_data, limit):
         })
     return topRows
 
+#Function which validates the log and then uploads it and redirects to the analysis
 def upload_log(request):
+    #Check the format
     if request.method == "POST":
         form = LogUploadForm(request.POST, request.FILES)
+        #Save to the database
         if form.is_valid():
             log = form.save(commit=False)
             log.filename = log.file.name
             log.file_size = log.file.size
             log.status = Log.Status.UPLOADED
             log.save()
-
+            #Redirect to show results
             return redirect(f"/logs/{log.id}/analysis/")
     else:
         form = LogUploadForm()
     return render(request, "upload_log.html", {"form": form})
 
+#Displays the analysis results for the log for the corresponding log id
 def show_log_analysis(request, log_id):
     log = get_object_or_404(Log, id=log_id)
 
     try:
+        #Get the analysis and build tables
         parsedLog = process_log(log)
         frequencyData = count_field_frequencies(parsedLog)
         suspiciousData = find_suspicious_activity(parsedLog)
@@ -49,13 +56,13 @@ def show_log_analysis(request, log_id):
         topPathRows = _build_top_rows(frequencyData.get("path_freq", {}), 15)
         alertTypeRows = _build_top_rows(suspiciousData.get("alerts_by_type", {}), 10)
 
-
+        #Save the log
         log.status = Log.Status.PROCESSED
         log.save(update_fields=["status"])
 
-        print(frequencyData["n_valid_ips"])
+        #If the log analysis data isnt already in the database then start to save it
         if not LogAnalysis.objects.filter(log_id=log.pk).exists():
-
+            #Use the analysis data to create an instance of LogAnalysis
             analysis = LogAnalysis(
                 log = log,
                 ValidIPs = frequencyData["n_valid_ips"],
@@ -76,6 +83,7 @@ def show_log_analysis(request, log_id):
                 SuspiciousAlerts = suspiciousData["n_alerts"],
                 FlaggedIps = suspiciousData["n_ips_flagged"]
             )
+            #Create the rest of the instances and save them to the database
             for row in topIpRows:
                 IProw = IPs(
                     log = log,
@@ -122,7 +130,7 @@ def show_log_analysis(request, log_id):
 
 
 
-
+        #Render the results on the website
         return render(
             request,
             "log_analysis.html",
@@ -166,6 +174,7 @@ def process_log(log):
     with log.file.open("r") as f:
         return parse_apache_file(f)
 
+#Delete the log from the database
 def delete_log(request, log_id):
     if request.method == "POST":
         log = get_object_or_404(Log, id=log_id)
@@ -174,6 +183,7 @@ def delete_log(request, log_id):
         log.delete()
     return redirect("/logs/")
 
+#Delete all of the logs from the database
 def delete_all_logs(request):
     if request.method == "POST":
         logs = Log.objects.all()
